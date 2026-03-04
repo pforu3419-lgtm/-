@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ตะกร้าหนังสือ - ตัวอย่าง</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      font-family: "Sarabun", "Segoe UI", sans-serif;
+      margin: 0;
+      padding: 1rem 1.5rem;
+      background: #f8fafc;
+      color: #1e293b;
+    }
+    .container { max-width: 900px; margin: 0 auto; }
+
+    /* Header + Cart */
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 1rem 0;
+      border-bottom: 2px solid #e2e8f0;
+      margin-bottom: 1.5rem;
+    }
+    .header h1 { margin: 0; font-size: 1.5rem; color: #0f172a; }
+    .cart-row {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+    .cart-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 1.5rem;
+      height: 1.5rem;
+      padding: 0 0.35rem;
+      background: #0ea5e9;
+      color: white;
+      border-radius: 9999px;
+      font-size: 0.8rem;
+      font-weight: 700;
+    }
+    .cart-badge.empty { background: #94a3b8; }
+    .btn-line {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.5rem 1rem;
+      background: #06c755;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn-line:hover { background: #05b04c; }
+    .btn-copy {
+      display: inline-flex;
+      align-items: center;
+      padding: 0.5rem 1rem;
+      background: #f1f5f9;
+      color: #475569;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn-copy:hover { background: #e2e8f0; }
+
+    /* Book list */
+    .books-title { font-size: 1.2rem; margin-bottom: 1rem; color: #334155; }
+    .book-list { display: grid; gap: 1rem; }
+    .book-card {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 1rem;
+      padding: 1rem 1.25rem;
+      background: white;
+      border-radius: 12px;
+      border: 1px solid #e2e8f0;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+    }
+    .book-info { flex: 1; min-width: 200px; }
+    .book-name { font-weight: 600; font-size: 1.05rem; margin: 0 0 0.25rem 0; }
+    .book-price { color: #0ea5e9; font-weight: 700; font-size: 1.1rem; }
+    .btn-add {
+      padding: 0.5rem 1rem;
+      background: #0ea5e9;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn-add:hover { background: #0284c7; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="header">
+      <h1>📚 รายการหนังสือ</h1>
+      <div class="cart-row">
+        <span class="cart-badge empty" id="cartBadge" aria-live="polite">0</span>
+        <span>รายการในตะกร้า</span>
+        <button type="button" class="btn-line" id="btnLine" aria-label="สั่งซื้อผ่าน LINE">
+          สั่งซื้อผ่าน LINE
+        </button>
+        <button type="button" class="btn-copy" id="btnCopy" aria-label="คัดลอกข้อความแล้วเปิดแชท" title="ใช้เมื่อข้อความไม่ขึ้นในแชท (เช่น เปิดจาก PC)">
+          คัดลอก + เปิดแชท
+        </button>
+      </div>
+    </header>
+
+    <h2 class="books-title">เลือกหนังสือ</h2>
+    <div class="book-list" id="bookList"></div>
+  </div>
+
+  <script>
+    // ========== ข้อมูลหนังสือตัวอย่าง ==========
+    const BOOKS = [
+      { id: 1, name: "พื้นฐานทนายความรุ่นใหม่", price: 350 },
+      { id: 2, name: "อุทธรณ์–ฎีกา คดีอาญา ภาคปฏิบัติ", price: 420 },
+      { id: 3, name: "ข้อผิดพลาดของนักกฎหมาย ทนายความ และวิธีแก้ไข", price: 380 },
+    ];
+
+    // ========== ตะกร้า (array) ==========
+    let cart = [];
+
+    // ========== LINE Click to Chat + ส่งข้อความอัตโนมัติ ==========
+    // ตามเอกสาร: https://line.me/R/oaMessage/{Percent-encoded LINE ID}/?{text_message}
+    // ทั้ง LINE ID และข้อความต้อง percent-encode (UTF-8)
+    const LINE_ID = "YOUR_LINE_ID"; // ไม่ต้องใส่ @ นำหน้า
+    const LINE_ID_AT = "@" + LINE_ID.replace(/^@/, "");
+    const LINE_ID_ENCODED = encodeURIComponent(LINE_ID_AT);
+    const LINE_OA_MESSAGE_BASE = "https://line.me/R/oaMessage/" + LINE_ID_ENCODED + "/";
+    const LINE_OPEN_CHAT = "https://line.me/R/ti/p/" + LINE_ID_ENCODED; // เปิดแชทอย่างเดียว (ไม่มีข้อความล่วงหน้า)
+
+    // ========== DOM ==========
+    const cartBadge = document.getElementById("cartBadge");
+    const bookListEl = document.getElementById("bookList");
+    const btnLine = document.getElementById("btnLine");
+
+    // ========== อัปเดตไอคอนตะกร้า ==========
+    function updateCartBadge() {
+      const total = cart.reduce((sum, item) => sum + item.qty, 0);
+      cartBadge.textContent = total;
+      cartBadge.classList.toggle("empty", total === 0);
+    }
+
+    // ========== เพิ่มสินค้าใส่ตะกร้า ==========
+    function addToCart(book) {
+      const existing = cart.find((item) => item.id === book.id);
+      if (existing) {
+        existing.qty += 1;
+      } else {
+        cart.push({ id: book.id, name: book.name, price: book.price, qty: 1 });
+      }
+      updateCartBadge();
+    }
+
+    // ========== จัดรูปแบบตัวเลข (ใส่คอมม่า) ==========
+    function formatBaht(n) {
+      return n.toLocaleString("th-TH");
+    }
+
+    // ========== สร้างข้อความสรุปสำหรับ LINE (Click to Chat) ==========
+    // เปิด LINE → ข้อความขึ้นในช่องพิมพ์ทันที → ลูกค้าแค่กดส่ง
+    function buildLineMessage() {
+      if (cart.length === 0) return null;
+      let lines = ["สั่งซื้อหนังสือ:"];
+      let total = 0;
+      cart.forEach((item, i) => {
+        const sub = item.price * item.qty;
+        total += sub;
+        lines.push("");
+        lines.push(`${i + 1}. ${item.name}`);
+        lines.push(`ราคา ${formatBaht(sub)} บาท`);
+      });
+      lines.push("");
+      lines.push("รวมทั้งหมด " + formatBaht(total) + " บาท");
+      return lines.join("\n").trim();
+    }
+
+    // ========== กดปุ่มสั่งซื้อผ่าน LINE ==========
+    function openLineOrder() {
+      const message = buildLineMessage();
+      if (!message) {
+        alert("กรุณาเลือกสินค้าก่อนสั่งซื้อ");
+        return;
+      }
+      const encoded = encodeURIComponent(message);
+      const url = LINE_OA_MESSAGE_BASE + "?" + encoded;
+      window.open(url, "_blank", "noopener,noreferrer");
+    }
+
+    // ========== ทางเลือก: คัดลอกข้อความ + เปิดแชท (ใช้เมื่อข้อความไม่ขึ้นในแชท เช่น เปิดจาก PC) ==========
+    function openLineOrderCopy() {
+      const message = buildLineMessage();
+      if (!message) {
+        alert("กรุณาเลือกสินค้าก่อนสั่งซื้อ");
+        return;
+      }
+      navigator.clipboard.writeText(message).then(
+        function () {
+          window.open(LINE_OPEN_CHAT, "_blank", "noopener,noreferrer");
+          alert("ข้อความถูกคัดลอกแล้ว\nเปิด LINE แล้วกดวาง (Ctrl+V หรือ กดค้างแล้ววาง)");
+        },
+        function () {
+          alert("คัดลอกไม่สำเร็จ กรุณากดปุ่ม \"สั่งซื้อผ่าน LINE\" แทน");
+        }
+      );
+    }
+
+    // ========== เรนเดอร์รายการหนังสือ ==========
+    function renderBooks() {
+      bookListEl.innerHTML = BOOKS.map(
+        (book) => `
+        <div class="book-card">
+          <div class="book-info">
+            <p class="book-name">${escapeHtml(book.name)}</p>
+            <p class="book-price">${book.price} บาท</p>
+          </div>
+          <button type="button" class="btn-add" data-id="${book.id}">
+            เพิ่มใส่ตะกร้า
+          </button>
+        </div>
+      `
+      ).join("");
+
+      bookListEl.querySelectorAll(".btn-add").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const id = Number(btn.dataset.id);
+          const book = BOOKS.find((b) => b.id === id);
+          if (book) addToCart(book);
+        });
+      });
+    }
+
+    function escapeHtml(text) {
+      const div = document.createElement("div");
+      div.textContent = text;
+      return div.innerHTML;
+    }
+
+    // ========== เริ่มต้น ==========
+    btnLine.addEventListener("click", openLineOrder);
+    document.getElementById("btnCopy").addEventListener("click", openLineOrderCopy);
+    renderBooks();
+    updateCartBadge();
+  </script>
+</body>
+</html>

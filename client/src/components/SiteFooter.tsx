@@ -8,10 +8,15 @@ const YOUTUBE_URL =
 const LINE_ID = "0888137777";
 const LINE_URL = `https://line.me/ti/p/~${LINE_ID}`;
 
+const PRIMARY = "#1e40af";
+const PRIMARY_DARK = "#1e3a8a";
+
 export default function SiteFooter() {
   return (
-    <footer className="bg-gradient-to-b from-slate-950 to-slate-900 text-white">
-      <div className="container max-w-6xl mx-auto px-4 pt-14 pb-10">
+    <footer>
+      {/* แถบบน (พื้นหลังเทาเข้ม) แบบ SE-ED */}
+      <div className="bg-slate-900 text-white">
+        <div className="container max-w-6xl mx-auto px-4 pt-14 pb-10">
         <div className="grid md:grid-cols-4 gap-10">
           <div>
             <div className="flex items-center gap-3">
@@ -46,6 +51,11 @@ export default function SiteFooter() {
               <li>
                 <a href="#products" className="hover:text-white">
                   ผลิตภัณฑ์ของเรา
+                </a>
+              </li>
+              <li>
+                <a href="#books" className="hover:text-white">
+                  หนังสือ
                 </a>
               </li>
               <li>
@@ -133,10 +143,11 @@ export default function SiteFooter() {
             </div>
           </div>
         </div>
-
-        <div className="border-t border-white/10 mt-10 pt-6 text-center text-sm text-white/60">
-          ลิขสิทธิ์ © 2024 KriengsakLawyer.com
         </div>
+      </div>
+      {/* แถบล่าง (พื้นหลังน้ำเงิน) แบบ SE-ED */}
+      <div className="py-4 text-center text-white text-sm" style={{ backgroundColor: PRIMARY_DARK }}>
+        ลิขสิทธิ์ © 2024 บริษัท ดร.เกรียงศักดิ์และเพื่อนทนายความการบัญชี จำกัด
       </div>
     </footer>
   );
