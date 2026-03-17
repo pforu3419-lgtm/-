@@ -96,7 +96,7 @@ export default function SiteFooter() {
             <div className="font-bold mb-4">ติดต่อ</div>
             <div className="space-y-2 text-sm text-white/70">
               <div className="flex items-center gap-2">
-                <Phone className="w-4 h-4" /> 081-611-6174
+                <Phone className="w-4 h-4" /> 088-813-7777
               </div>
               <div className="flex items-center gap-2">
                 <Mail className="w-4 h-4" /> Vokeingsak@gmail.com
@@ -111,7 +111,7 @@ export default function SiteFooter() {
                 <LineIcon className="w-5 h-5" /> Line ID: {LINE_ID}
               </a>
               <div className="flex items-start gap-2">
-                <MapPin className="w-4 h-4 mt-0.5" /> 199 หมู่ 9 ถนนแบริ่ง 107 ต.สำโรงเหนือ อ.เมืองสมุทรปราการ 10270
+                <MapPin className="w-4 h-4 mt-0.5" /> ศูนย์หนังสือเคเอสพี สาขาบางนา เลขที่ 393-395 ถนนสรรพาวุธ แขวงบางนา เขตบางนา กรุงเทพมหานคร 10260
               </div>
             </div>
             <div className="mt-5 flex items-center gap-3">

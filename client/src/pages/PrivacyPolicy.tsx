@@ -171,9 +171,9 @@ export default function PrivacyPolicy() {
                   หากคุณมีคำถามเกี่ยวกับนโยบายความเป็นส่วนตัวนี้หรือวิธีที่เราจัดการข้อมูลของคุณ โปรดติดต่อเรา:
                 </p>
                 <div className="mt-4 p-4 bg-slate-50 rounded-xl border" style={{ borderColor: "rgba(201,162,39,0.28)" }}>
-                  <p className="font-semibold text-slate-900">บริษัท ดร.เกรียงศักดิ์และเพื่อนทนายความการบัญชี จำกัด</p>
+                  <p className="font-semibold text-slate-900">ศูนย์หนังสือเคเอสพี สาขาบางนา</p>
                   <p className="text-slate-700">อีเมล: Vokeingsak@gmail.com</p>
-                  <p className="text-slate-700">โทรศัพท์: 081-611-6174</p>
+                  <p className="text-slate-700">โทรศัพท์: 088-813-7777</p>
                 </div>
               </section>
 
